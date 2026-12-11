@@ -309,4 +309,86 @@ typedef struct {
     };
 } mi3_venc_stream_t;
 
+/* What the encoder does with a frame over its size threshold. */
+typedef enum {
+    MI3_VENC_SUPERFRM_NONE = 0,
+    MI3_VENC_SUPERFRM_DISCARD = 1,
+    MI3_VENC_SUPERFRM_REENCODE = 2,
+} mi3_venc_super_frm_mode_t;
+
+/*
+ * Whether rate control favours the bit rate or the per-frame size limits.
+ * MI_VENC_SetRcPriority and MI_VENC_GetRcPriority take a pointer to it.
+ */
+typedef enum {
+    MI3_VENC_RC_PRIORITY_BITRATE_FIRST = 1,
+    MI3_VENC_RC_PRIORITY_FRAMEBITS_FIRST = 2,
+} mi3_venc_rc_priority_t;
+
+/* Fine rate-control limits for H.264 and H.265 CBR. */
+typedef struct {
+    uint32_t max_qp;
+    uint32_t min_qp;
+    int32_t ip_qp_delta;
+    uint32_t max_i_qp;
+    uint32_t min_i_qp;
+    uint32_t max_ip_prop;
+    uint32_t max_i_size;
+    uint32_t max_p_size;
+} mi3_venc_rc_param_cbr_t;
+
+/* Fine rate-control limits for H.264 and H.265 VBR. */
+typedef struct {
+    int32_t ip_qp_delta;
+    int32_t change_pos;
+    uint32_t max_i_qp;
+    uint32_t min_i_qp;
+    uint32_t max_ip_prop;
+    uint32_t max_i_size;
+    uint32_t max_p_size;
+} mi3_venc_rc_param_vbr_t;
+
+/* Fine rate-control limits for H.264 and H.265 AVBR. min_i_qp comes before max_i_qp here. */
+typedef struct {
+    int32_t ip_qp_delta;
+    int32_t change_pos;
+    uint32_t min_i_qp;
+    uint32_t max_ip_prop;
+    uint32_t max_i_qp;
+    uint32_t max_i_size;
+    uint32_t max_p_size;
+    uint32_t min_still_percent;
+    uint32_t max_still_qp;
+    uint32_t motion_sensitivity;
+} mi3_venc_rc_param_avbr_t;
+
+/*
+ * The argument of MI_VENC_GetRcParam and MI_VENC_SetRcParam. The union member
+ * that applies follows the channel's rc_mode. rc_param is a pointer in MI,
+ * reserved: carried as a uint32_t (the same four bytes on the target) and
+ * written 0.
+ */
+typedef struct {
+    uint32_t thrd_i[1];
+    uint32_t thrd_p[1];
+    uint32_t row_qp_delta;
+    union {
+        mi3_venc_rc_param_cbr_t param_h264_cbr;
+        mi3_venc_rc_param_vbr_t param_h264_vbr;
+        mi3_venc_rc_param_avbr_t param_h264_avbr;
+        mi3_venc_rc_param_cbr_t param_h265_cbr;
+        mi3_venc_rc_param_vbr_t param_h265_vbr;
+        mi3_venc_rc_param_avbr_t param_h265_avbr;
+    };
+    uint32_t rc_param;
+} mi3_venc_rc_param_t;
+
+/* The argument of MI_VENC_GetSuperFrameCfg and MI_VENC_SetSuperFrameCfg. */
+typedef struct {
+    uint32_t super_frm_mode;       /* mi3_venc_super_frm_mode_t */
+    uint32_t super_i_frm_bits_thr; /* thresholds in bits */
+    uint32_t super_p_frm_bits_thr;
+    uint32_t super_b_frm_bits_thr;
+} mi3_venc_super_frame_cfg_t;
+
 #endif /* MI3_VENC_H */

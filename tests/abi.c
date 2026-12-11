@@ -465,6 +465,58 @@ OFF(mi3_venc_h265_stream_info_t, ref_type, 36);
 OFF(mi3_venc_h265_stream_info_t, update_attr_cnt, 40);
 OFF(mi3_venc_h265_stream_info_t, start_qp, 44);
 
+SIZE(mi3_venc_super_frm_mode_t, 4);
+SIZE(mi3_venc_rc_priority_t, 4);
+
+SIZE(mi3_venc_rc_param_cbr_t, 32);
+OFF(mi3_venc_rc_param_cbr_t, max_qp, 0);
+OFF(mi3_venc_rc_param_cbr_t, min_qp, 4);
+OFF(mi3_venc_rc_param_cbr_t, ip_qp_delta, 8);
+OFF(mi3_venc_rc_param_cbr_t, max_i_qp, 12);
+OFF(mi3_venc_rc_param_cbr_t, min_i_qp, 16);
+OFF(mi3_venc_rc_param_cbr_t, max_ip_prop, 20);
+OFF(mi3_venc_rc_param_cbr_t, max_i_size, 24);
+OFF(mi3_venc_rc_param_cbr_t, max_p_size, 28);
+
+SIZE(mi3_venc_rc_param_vbr_t, 28);
+OFF(mi3_venc_rc_param_vbr_t, ip_qp_delta, 0);
+OFF(mi3_venc_rc_param_vbr_t, change_pos, 4);
+OFF(mi3_venc_rc_param_vbr_t, max_i_qp, 8);
+OFF(mi3_venc_rc_param_vbr_t, min_i_qp, 12);
+OFF(mi3_venc_rc_param_vbr_t, max_ip_prop, 16);
+OFF(mi3_venc_rc_param_vbr_t, max_i_size, 20);
+OFF(mi3_venc_rc_param_vbr_t, max_p_size, 24);
+
+SIZE(mi3_venc_rc_param_avbr_t, 40);
+OFF(mi3_venc_rc_param_avbr_t, ip_qp_delta, 0);
+OFF(mi3_venc_rc_param_avbr_t, change_pos, 4);
+OFF(mi3_venc_rc_param_avbr_t, min_i_qp, 8);
+OFF(mi3_venc_rc_param_avbr_t, max_ip_prop, 12);
+OFF(mi3_venc_rc_param_avbr_t, max_i_qp, 16);
+OFF(mi3_venc_rc_param_avbr_t, max_i_size, 20);
+OFF(mi3_venc_rc_param_avbr_t, max_p_size, 24);
+OFF(mi3_venc_rc_param_avbr_t, min_still_percent, 28);
+OFF(mi3_venc_rc_param_avbr_t, max_still_qp, 32);
+OFF(mi3_venc_rc_param_avbr_t, motion_sensitivity, 36);
+
+SIZE(mi3_venc_rc_param_t, 56);
+OFF(mi3_venc_rc_param_t, thrd_i, 0);
+OFF(mi3_venc_rc_param_t, thrd_p, 4);
+OFF(mi3_venc_rc_param_t, row_qp_delta, 8);
+OFF(mi3_venc_rc_param_t, param_h264_cbr, 12);
+OFF(mi3_venc_rc_param_t, param_h264_vbr, 12);
+OFF(mi3_venc_rc_param_t, param_h264_avbr, 12);
+OFF(mi3_venc_rc_param_t, param_h265_cbr, 12);
+OFF(mi3_venc_rc_param_t, param_h265_vbr, 12);
+OFF(mi3_venc_rc_param_t, param_h265_avbr, 12);
+OFF(mi3_venc_rc_param_t, rc_param, 52);
+
+SIZE(mi3_venc_super_frame_cfg_t, 16);
+OFF(mi3_venc_super_frame_cfg_t, super_frm_mode, 0);
+OFF(mi3_venc_super_frame_cfg_t, super_i_frm_bits_thr, 4);
+OFF(mi3_venc_super_frame_cfg_t, super_p_frm_bits_thr, 8);
+OFF(mi3_venc_super_frame_cfg_t, super_b_frm_bits_thr, 12);
+
 /* RGN */
 SIZE(mi3_rgn_size_t, 8);
 OFF(mi3_rgn_size_t, width, 0);
