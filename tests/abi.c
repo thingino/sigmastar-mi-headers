@@ -3,8 +3,12 @@
  * in the headers against the layout the shipped libraries use. Nothing runs:
  * the file passes if it compiles.
  *
- * Structures that hold a pointer, or a 64-bit integer whose alignment differs
- * between the ARM EABI and a 32-bit x86 host, are checked in the ARM build only.
+ * It also pins the value of every enumerator and of every MI3_* constant
+ * that is a fact of the interface.
+ *
+ * Structures that hold a pointer are checked only where pointers are 32 bits
+ * wide (UINTPTR_MAX == 0xFFFFFFFF): any 32-bit target checks them, a 64-bit
+ * host skips them.
  *
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 the sigmastar-mi-headers authors
@@ -26,6 +30,7 @@
 #define SIZE(type, n) _Static_assert(sizeof(type) == (n), "sizeof(" #type ") != " #n)
 #define OFF(type, member, n)                                                                       \
     _Static_assert(offsetof(type, member) == (n), "offsetof(" #type ", " #member ") != " #n)
+#define VAL(name, v) _Static_assert((name) == (v), #name " != " #v)
 
 /* Every enumeration, and every integer type MI declares as one, is 4 bytes. */
 SIZE(mi3_pixel_format_t, 4);
@@ -44,6 +49,7 @@ SIZE(mi3_vif_mclk_t, 4);
 SIZE(mi3_vif_frame_rate_t, 4);
 SIZE(mi3_isp_op_type_t, 4);
 SIZE(mi3_isp_ae_flicker_type_t, 4);
+SIZE(mi3_isp_ae_flicker_detect_type_t, 4);
 SIZE(mi3_rotate_t, 4);
 SIZE(mi3_venc_type_t, 4);
 SIZE(mi3_venc_src_mode_t, 4);
@@ -575,9 +581,21 @@ OFF(mi3_ai_attr_t, sample_rate, 8);
 OFF(mi3_ai_attr_t, period_size, 12);
 OFF(mi3_ai_attr_t, interleaved, 16);
 
-#if defined(__arm__)
-/* Pointer-holding structures, and those with 64-bit members: target only. */
-_Static_assert(sizeof(void *) == 4, "32-bit ARM target");
+#if UINTPTR_MAX == 0xFFFFFFFF
+/* Pointer-holding structures: 32-bit targets only. */
+_Static_assert(sizeof(void *) == 4, "32-bit pointers");
+
+/*
+ * mi3_venc_pack_t's size includes the tail padding that an 8-byte aligned
+ * uint64_t brings, as on the ARM EABI. A 32-bit ABI that aligns uint64_t to
+ * 4 inside structures (32-bit x86) has no such padding: its size is not
+ * checked there. Every offset still is.
+ */
+struct u64_align_probe {
+    char c;
+    uint64_t v;
+};
+#define U64_ALIGN_IN_STRUCT offsetof(struct u64_align_probe, v)
 
 SIZE(mi3_venc_rc_t, 36);
 OFF(mi3_venc_rc_t, rc_mode, 0);
@@ -599,7 +617,8 @@ SIZE(mi3_venc_chn_attr_t, 76);
 OFF(mi3_venc_chn_attr_t, ve_attr, 0);
 OFF(mi3_venc_chn_attr_t, rc_attr, 40);
 
-SIZE(mi3_venc_pack_t, 184);
+_Static_assert(U64_ALIGN_IN_STRUCT != 8 || sizeof(mi3_venc_pack_t) == 184,
+               "sizeof(mi3_venc_pack_t) != 184");
 OFF(mi3_venc_pack_t, phy_addr, 0);
 OFF(mi3_venc_pack_t, addr, 8);
 OFF(mi3_venc_pack_t, len, 12);
@@ -632,4 +651,139 @@ OFF(mi3_ai_data_t, buffer, 0);
 OFF(mi3_ai_data_t, byte, 32);
 OFF(mi3_ai_data_t, pts, 64);
 OFF(mi3_ai_data_t, seq, 72);
-#endif /* __arm__ */
+#endif /* UINTPTR_MAX == 0xFFFFFFFF */
+
+/* Enumerator values. */
+VAL(MI3_SYS_PIXEL_FRAME_YUV422_YUYV, 0);
+VAL(MI3_SYS_PIXEL_FRAME_YUV_SEMIPLANAR_420, 11);
+VAL(MI3_SYS_PIXEL_FRAME_YUV_SEMIPLANAR_420_NV21, 12);
+VAL(MI3_SYS_PIXEL_FRAME_YUV422_UYVY, 14);
+VAL(MI3_SYS_PIXEL_FRAME_YUV420_PLANAR, 18);
+VAL(MI3_SYS_PIXEL_FRAME_RGB_BAYER_BASE, 20);
+VAL(MI3_SYS_COMPRESS_MODE_NONE, 0);
+VAL(MI3_SYS_COMPRESS_MODE_IFC, 6);
+VAL(MI3_MODULE_ID_VENC, 2);
+VAL(MI3_MODULE_ID_AI, 4);
+VAL(MI3_MODULE_ID_VIF, 6);
+VAL(MI3_MODULE_ID_ISP, 33);
+VAL(MI3_MODULE_ID_SCL, 34);
+
+VAL(MI3_SYS_BIND_TYPE_FRAME_BASE, 1);
+VAL(MI3_SYS_BIND_TYPE_REALTIME, 4);
+VAL(MI3_SYS_BIND_TYPE_HW_RING, 16);
+VAL(MI3_SYS_PER_DEV_PRIVATE_RING_POOL, 4);
+
+VAL(MI3_HDR_TYPE_OFF, 0);
+VAL(MI3_INTF_MODE_BT656, 0);
+VAL(MI3_SYS_PIXEL_BAYERID_MAX, 12);
+VAL(MI3_CLK_EDGE_DOUBLE, 2);
+
+VAL(MI3_VIF_WORK_MODE_1MULTIPLEX, 0);
+VAL(MI3_VIF_FRAMERATE_FULL, 0);
+
+VAL(MI3_ISP_OP_TYPE_AUTO, 0);
+VAL(MI3_ISP_OP_TYPE_MANUAL, 1);
+VAL(MI3_ISP_AE_FLICKER_TYPE_DISABLE, 0);
+VAL(MI3_ISP_AE_FLICKER_TYPE_60HZ, 1);
+VAL(MI3_ISP_AE_FLICKER_TYPE_50HZ, 2);
+VAL(MI3_ISP_AE_FLICKER_DETECT_60HZ, 0);
+VAL(MI3_ISP_AE_FLICKER_DETECT_50HZ, 1);
+
+VAL(MI3_SYS_ROTATE_NONE, 0);
+
+VAL(MI3_VENC_MODTYPE_H264E, 2);
+VAL(MI3_VENC_MODTYPE_H265E, 3);
+VAL(MI3_VENC_MODTYPE_JPEGE, 4);
+VAL(MI3_VENC_INPUT_MODE_RING_UNIFIED_DMA, 4);
+VAL(MI3_VENC_RC_MODE_H264CBR, 1);
+VAL(MI3_VENC_RC_MODE_H264VBR, 2);
+VAL(MI3_VENC_RC_MODE_H264FIXQP, 5);
+VAL(MI3_VENC_RC_MODE_H264AVBR, 6);
+VAL(MI3_VENC_RC_MODE_MJPEGCBR, 7);
+VAL(MI3_VENC_RC_MODE_MJPEGFIXQP, 9);
+VAL(MI3_VENC_RC_MODE_H265CBR, 10);
+VAL(MI3_VENC_RC_MODE_H265VBR, 11);
+VAL(MI3_VENC_RC_MODE_H265FIXQP, 13);
+VAL(MI3_VENC_RC_MODE_H265AVBR, 14);
+VAL(MI3_VENC_H264E_NALU_PSLICE, 1);
+VAL(MI3_VENC_H264E_NALU_ISLICE, 5);
+VAL(MI3_VENC_H264E_NALU_SEI, 6);
+VAL(MI3_VENC_H264E_NALU_SPS, 7);
+VAL(MI3_VENC_H264E_NALU_PPS, 8);
+VAL(MI3_VENC_H264E_NALU_IPSLICE, 9);
+VAL(MI3_VENC_H265E_NALU_PSLICE, 1);
+VAL(MI3_VENC_H265E_NALU_ISLICE, 19);
+VAL(MI3_VENC_H265E_NALU_VPS, 32);
+VAL(MI3_VENC_H265E_NALU_SPS, 33);
+VAL(MI3_VENC_H265E_NALU_PPS, 34);
+VAL(MI3_VENC_H265E_NALU_SEI, 39);
+VAL(MI3_VENC_SUPERFRM_NONE, 0);
+VAL(MI3_VENC_SUPERFRM_DISCARD, 1);
+VAL(MI3_VENC_SUPERFRM_REENCODE, 2);
+VAL(MI3_VENC_RC_PRIORITY_BITRATE_FIRST, 1);
+VAL(MI3_VENC_RC_PRIORITY_FRAMEBITS_FIRST, 2);
+
+VAL(MI3_RGN_TYPE_OSD, 0);
+VAL(MI3_RGN_TYPE_COVER, 1);
+VAL(MI3_RGN_PIXEL_FORMAT_ARGB1555, 0);
+VAL(MI3_RGN_PIXEL_FORMAT_ARGB4444, 1);
+VAL(MI3_RGN_PIXEL_FORMAT_ARGB8888, 6);
+VAL(MI3_RGN_PIXEL_ALPHA, 0);
+
+VAL(MI3_AI_IF_ADC_AB, 1);
+VAL(MI3_AI_IF_DMIC_A_01, 3);
+VAL(MI3_AUDIO_FORMAT_PCM_S16_LE, 0);
+VAL(MI3_AUDIO_SOUND_MODE_MONO, 1);
+VAL(MI3_AUDIO_SOUND_MODE_STEREO, 2);
+
+/* Interface constants: device numbers, payload sizes and offsets, error codes. */
+VAL(MI3_VENC_DEV_H26X, 0);
+VAL(MI3_VENC_DEV_JPEG, 8);
+
+VAL(MI3_ISP_IQ_ENABLE_OFF, 0);
+VAL(MI3_ISP_IQ_OP_TYPE_OFF, 4);
+VAL(MI3_ISP_AE_EV_COMP_SIZE, 8);
+VAL(MI3_ISP_AE_FLICKER_SIZE, 4);
+VAL(MI3_ISP_CT_EX_SIZE, 8);
+VAL(MI3_ISP_CT_EX_MODE_OFF, 4);
+VAL(MI3_ISP_CT_SIZE, 28);
+VAL(MI3_ISP_CT_Y_OFFSET_OFF, 4);
+VAL(MI3_ISP_CT_MATRIX_OFF, 10);
+VAL(MI3_ISP_CT_MATRIX_N, 9);
+VAL(MI3_ISP_CT_MATRIX_MOD, 1024);
+VAL(MI3_ISP_CT_OFFSET_MOD, 2048);
+VAL(MI3_ISP_DEFOG_SIZE, 28);
+VAL(MI3_ISP_DEFOG_MANUAL_OFF, 24);
+VAL(MI3_ISP_GRAY_SIZE, 4);
+VAL(MI3_ISP_NR3D_SIZE, 1912);
+VAL(MI3_ISP_NR3D_AUTO_OFF, 8);
+VAL(MI3_ISP_NR3D_AUTO_N, 16);
+VAL(MI3_ISP_NR3D_ENTRY_SIZE, 112);
+VAL(MI3_ISP_NR3D_TF_STR_Y_OFF, 0);
+VAL(MI3_ISP_SHARPNESS_SIZE, 6264);
+VAL(MI3_ISP_SHARPNESS_MANUAL_OFF, 5896);
+VAL(MI3_ISP_SHARPNESS_STRENGTH_OFF, 0);
+VAL(MI3_ISP_SHARPNESS_STRENGTH_N, 6);
+VAL(MI3_ISP_SHARPNESS_STRENGTH_MAX, 127);
+VAL(MI3_ISP_WDR_SIZE, 1912);
+VAL(MI3_ISP_WDR_MANUAL_OFF, 1800);
+VAL(MI3_ISP_WDR_STRENGTH_OFF, 34);
+_Static_assert(MI3_ISP_AE_FLICKER_SIZE == sizeof(mi3_isp_ae_flicker_type_t),
+               "SetFlicker takes one mi3_isp_ae_flicker_type_t");
+
+VAL(MI3_AI_ERR_INVALID_DEVID, 0xA0042001U);
+VAL(MI3_AI_ERR_INVALID_CHNGRPID, 0xA0042002U);
+VAL(MI3_AI_ERR_ILLEGAL_PARAM, 0xA0042003U);
+VAL(MI3_AI_ERR_NULL_PTR, 0xA0042006U);
+VAL(MI3_AI_ERR_NOT_CONFIG, 0xA0042007U);
+VAL(MI3_AI_ERR_NOT_SUPPORT, 0xA0042008U);
+VAL(MI3_AI_ERR_NOT_PERM, 0xA0042009U);
+VAL(MI3_AI_ERR_NOMEM, 0xA004200CU);
+VAL(MI3_AI_ERR_NOBUF, 0xA004200DU);
+VAL(MI3_AI_ERR_BUF_EMPTY, 0xA004200EU);
+VAL(MI3_AI_ERR_BUF_FULL, 0xA004200FU);
+VAL(MI3_AI_ERR_SYS_NOTREADY, 0xA0042010U);
+VAL(MI3_AI_ERR_BUSY, 0xA0042012U);
+VAL(MI3_AI_ERR_NOT_ENABLED, 0xA0042017U);
+_Static_assert(sizeof(MI3_AI_ERR_NOBUF) == 4 && (MI3_AI_ERR_NOBUF > 0),
+               "the AI error codes are unsigned 32-bit");

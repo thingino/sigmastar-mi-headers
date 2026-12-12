@@ -66,11 +66,23 @@ typedef enum {
     MI3_ISP_OP_TYPE_MANUAL = 1, /* the manual block applies */
 } mi3_isp_op_type_t;
 
-/* Mains frequency the anti-flicker works against. */
+/*
+ * Two different flicker enumerations. They order 60 Hz and 50 Hz differently:
+ * never pass a value of one where the other is expected.
+ */
+
+/* Anti-flicker setting: the 4-byte argument of MI_ISP_AE_GetFlicker/SetFlicker. */
 typedef enum {
-    MI3_ISP_AE_FLICKER_TYPE_60HZ = 0,
-    MI3_ISP_AE_FLICKER_TYPE_50HZ = 1,
+    MI3_ISP_AE_FLICKER_TYPE_DISABLE = 0,
+    MI3_ISP_AE_FLICKER_TYPE_60HZ = 1,
+    MI3_ISP_AE_FLICKER_TYPE_50HZ = 2,
 } mi3_isp_ae_flicker_type_t;
+
+/* Mains frequency for flicker detection: mi3_isp_ae_flicker_ex_t.flicker_type. */
+typedef enum {
+    MI3_ISP_AE_FLICKER_DETECT_60HZ = 0,
+    MI3_ISP_AE_FLICKER_DETECT_50HZ = 1,
+} mi3_isp_ae_flicker_detect_type_t;
 
 /*
  * The custom-3A status blocks below are packed. Where the library has a
@@ -130,7 +142,7 @@ typedef struct {
     uint8_t score_thd;
     uint8_t refresh_cycles;
     uint8_t valid_times_thd;
-    uint32_t flicker_type; /* mi3_isp_ae_flicker_type_t */
+    uint32_t flicker_type; /* mi3_isp_ae_flicker_detect_type_t, not mi3_isp_ae_flicker_type_t */
 } mi3_isp_ae_flicker_ex_t;
 
 /*
@@ -145,7 +157,7 @@ typedef struct {
 
 /* AE exposure compensation (Get/SetEvComp). */
 #define MI3_ISP_AE_EV_COMP_SIZE 8
-/* AE anti-flicker (Get/SetFlicker): one 4-byte enum. */
+/* AE anti-flicker (Get/SetFlicker): one mi3_isp_ae_flicker_type_t. */
 #define MI3_ISP_AE_FLICKER_SIZE 4
 
 /* Colour transform, extended form (Get/SetColorTrans_EX). */

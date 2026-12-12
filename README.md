@@ -23,7 +23,9 @@ They are MIT-licensed (see [LICENSE](LICENSE)).
 | `infinity6c/mi3_rgn.h` | regions (OSD and covers) |
 | `infinity6c/mi3_ai.h` | audio input |
 
-Every name carries the `mi3_` (types) or `MI3_` (constants) prefix.
+Every name carries the `mi3_` (types) or `MI3_` (constants) prefix. The type
+names are this project's own; field and enumerator names follow the names MI's
+interface gives them, in snake_case.
 
 ## Use
 
@@ -44,16 +46,17 @@ CFLAGS += -I$(SIGMASTAR_HEADERS)/infinity6c
 The layouts were taken from the interface the shipped libraries use on their
 target (ARM EABI, little-endian, 32-bit pointers, unsigned `char`): each
 structure's size and each field's offset was measured, and checked against the
-libraries' own interface definition for the same release family. The names
-are this project's own.
+libraries' own interface definition for the same release family.
 
 ## Checks
 
 `make check` compiles `tests/abi.c`, which holds a `_Static_assert` for the
-size of every structure and the offset of every field, with
+size of every structure, the offset of every field, the value of every
+enumerator and of every interface constant, with
 `arm-linux-gnueabihf-gcc -std=c11 -Wall -Werror`. When the host compiler can
-build 32-bit code (`cc -m32`), the structures without pointers or 64-bit
-members are checked there as well; otherwise that step is skipped.
+build 32-bit code (`cc -m32`), the file is compiled there as well; otherwise
+that step is skipped. Structures that hold a pointer are checked on any
+32-bit build and skipped on a 64-bit one.
 
 A tree that uses these headers can run the same asserts with its own
 compiler, so a layout slip fails its build:
@@ -62,8 +65,7 @@ compiler, so a layout slip fails its build:
 make -C "$SIGMASTAR_HEADERS" abi-check CC=arm-linux-gnueabihf-gcc
 ```
 
-Field names follow the names in the vendor's interface, in snake_case.
-Enumerations list only the values in use; a few types the vendor declares as
-enumerations are plain `uint32_t` here, holding the vendor's values.
+Enumerations list only the values in use; a few types MI declares as
+enumerations are plain `uint32_t` here, holding MI's values.
 
 Code is formatted with `clang-format` and the repository's `.clang-format`.

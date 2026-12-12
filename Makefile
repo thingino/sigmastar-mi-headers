@@ -17,12 +17,14 @@ check: check-arm check-host32
 check-arm: tests/abi.c $(HEADERS)
 	$(CROSS_CC) $(CHECK_FLAGS) -c tests/abi.c -o /dev/null
 
-# Skipped without a word when the host has no 32-bit C library headers.
+# tests/abi.c needs only the compiler's own <stddef.h> and <stdint.h>, so it
+# is built freestanding: no 32-bit C library is needed. Skipped without a word
+# when the host compiler cannot build 32-bit code at all.
 check-host32: tests/abi.c $(HEADERS)
 	@if printf '#include <stddef.h>\n#include <stdint.h>\n' | \
-		$(HOST_CC) -m32 -x c -fsyntax-only - >/dev/null 2>&1; then \
-		echo "$(HOST_CC) -m32 $(CHECK_FLAGS) -c tests/abi.c -o /dev/null"; \
-		$(HOST_CC) -m32 $(CHECK_FLAGS) -c tests/abi.c -o /dev/null; \
+		$(HOST_CC) -m32 -ffreestanding -x c -fsyntax-only - >/dev/null 2>&1; then \
+		echo "$(HOST_CC) -m32 -ffreestanding $(CHECK_FLAGS) -c tests/abi.c -o /dev/null"; \
+		$(HOST_CC) -m32 -ffreestanding $(CHECK_FLAGS) -c tests/abi.c -o /dev/null; \
 	fi
 
 # For a tree that uses these headers: run the layout asserts with its own

@@ -50,4 +50,25 @@ typedef struct {
     uint64_t seq;
 } mi3_ai_data_t;
 
+/*
+ * Error codes the MI_AI_* entry points return. They are unsigned 32-bit
+ * values; the entry points return int, so compare as (uint32_t)ret.
+ */
+#define MI3_AI_ERR_INVALID_DEVID 0xA0042001U
+#define MI3_AI_ERR_INVALID_CHNGRPID 0xA0042002U
+#define MI3_AI_ERR_ILLEGAL_PARAM 0xA0042003U
+#define MI3_AI_ERR_NULL_PTR 0xA0042006U
+#define MI3_AI_ERR_NOT_CONFIG 0xA0042007U
+#define MI3_AI_ERR_NOT_SUPPORT 0xA0042008U
+#define MI3_AI_ERR_NOT_PERM 0xA0042009U
+#define MI3_AI_ERR_NOMEM 0xA004200CU
+/* The group's user-side queue is missing, or a non-blocking read found it empty. */
+#define MI3_AI_ERR_NOBUF 0xA004200DU
+/* Nothing has been captured yet. */
+#define MI3_AI_ERR_BUF_EMPTY 0xA004200EU
+#define MI3_AI_ERR_BUF_FULL 0xA004200FU
+#define MI3_AI_ERR_SYS_NOTREADY 0xA0042010U
+#define MI3_AI_ERR_BUSY 0xA0042012U
+#define MI3_AI_ERR_NOT_ENABLED 0xA0042017U
+
 #endif /* MI3_AI_H */
