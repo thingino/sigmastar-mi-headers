@@ -200,5 +200,76 @@ typedef struct {
 #define MI3_ISP_WDR_SIZE 1912
 #define MI3_ISP_WDR_MANUAL_OFF 1800
 #define MI3_ISP_WDR_STRENGTH_OFF 34 /* within the manual block: strength, 0..255 */
+#define MI3_ISP_WDR_AUTO_OFF 8
+#define MI3_ISP_WDR_ENTRY_SIZE 112
+
+/* Sharpness's 16 per-gain auto entries, each laid out as the manual block. */
+#define MI3_ISP_SHARPNESS_AUTO_OFF 8
+#define MI3_ISP_SHARPNESS_AUTO_N 16
+#define MI3_ISP_SHARPNESS_ENTRY_SIZE 368
+
+/*
+ * Brightness and contrast (Get/SetBrightness, Get/SetContrast): one 32-bit
+ * level, 0..100, in each of 16 per-gain auto entries, then the manual level.
+ */
+#define MI3_ISP_LEVEL_SIZE 76
+#define MI3_ISP_LEVEL_AUTO_OFF 8
+#define MI3_ISP_LEVEL_AUTO_N 16
+#define MI3_ISP_LEVEL_ENTRY_SIZE 4
+#define MI3_ISP_LEVEL_MAX 100
+
+/*
+ * Saturation (Get/SetSaturation): 16 per-gain auto entries of 24 bytes, then
+ * the manual entry. The overall strength, 0..127, leads each entry.
+ */
+#define MI3_ISP_SATURATION_SIZE 416
+#define MI3_ISP_SATURATION_AUTO_OFF 8
+#define MI3_ISP_SATURATION_AUTO_N 16
+#define MI3_ISP_SATURATION_ENTRY_SIZE 24
+#define MI3_ISP_SATURATION_ALLSTR_OFF 0
+#define MI3_ISP_SATURATION_ALLSTR_MAX 127
+
+/*
+ * AE exposure strategy, extended form (Get/SetStrategyEx). A bright-tone and a
+ * dark-tone set of 16 points each; every table is 32-bit. The thresholds
+ * are 8-bit luma, the targets 8-bit luma times ten, and the offsets the AE's
+ * own 10-bit luma (an offset of 100 moves the AE's average about 100).
+ */
+#define MI3_ISP_AE_STRATEGY_EX_SIZE 660
+#define MI3_ISP_AE_STRATEGY_EX_ENABLE_OFF 0
+#define MI3_ISP_AE_STRATEGY_EX_MODE_OFF 4     /* 0 count mode, 1 target mode */
+#define MI3_ISP_AE_STRATEGY_EX_PRIORITY_OFF 8 /* 0 bright tone, 1 dark tone, 2 HDR auto */
+#define MI3_ISP_AE_STRATEGY_EX_BT_NUM_OFF 12  /* 16-bit */
+#define MI3_ISP_AE_STRATEGY_EX_BT_BV_OFF 16
+#define MI3_ISP_AE_STRATEGY_EX_BT_THDY_OFF 80
+#define MI3_ISP_AE_STRATEGY_EX_BT_PERCENT_OFF 144
+#define MI3_ISP_AE_STRATEGY_EX_BT_TARGET_OFF 208
+#define MI3_ISP_AE_STRATEGY_EX_BT_OFFSET_DOWN_OFF 272
+#define MI3_ISP_AE_STRATEGY_EX_DT_NUM_OFF 336 /* 16-bit */
+#define MI3_ISP_AE_STRATEGY_EX_DT_BV_OFF 340
+#define MI3_ISP_AE_STRATEGY_EX_DT_THDY_OFF 404
+#define MI3_ISP_AE_STRATEGY_EX_DT_PERCENT_OFF 468
+#define MI3_ISP_AE_STRATEGY_EX_DT_TARGET_OFF 532
+#define MI3_ISP_AE_STRATEGY_EX_DT_OFFSET_UP_OFF 596
+#define MI3_ISP_AE_STRATEGY_EX_N 16
+
+/*
+ * White balance (Get/SetAttr of the AWB): the state, the mode (0 auto,
+ * 1 manual gains, 2 manual colour temperature), the four manual gains at 1024
+ * per unit, then the auto parameters.
+ */
+#define MI3_ISP_AWB_ATTR_SIZE 1464
+#define MI3_ISP_AWB_ATTR_MODE_OFF 4
+#define MI3_ISP_AWB_ATTR_RGAIN_OFF 8 /* 16-bit each: R, Gr, Gb, B */
+#define MI3_ISP_AWB_ATTR_GRGAIN_OFF 10
+#define MI3_ISP_AWB_ATTR_GBGAIN_OFF 12
+#define MI3_ISP_AWB_ATTR_BGAIN_OFF 14
+/*
+ * The largest manual gain the 1230 library takes: 8191. The vendor header says
+ * [0, 0x2000], but a gain of 8192 is dropped whole -- the call returns success
+ * and the AWB stays as it was, mode and the other gains included (measured on
+ * an SSC378DE); the vendor IQ tool's range is 0..8191.
+ */
+#define MI3_ISP_AWB_GAIN_MAX 8191
 
 #endif /* MI3_ISP_H */

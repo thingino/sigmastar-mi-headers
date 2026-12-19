@@ -315,6 +315,29 @@ _Static_assert(MI3_ISP_WDR_MANUAL_OFF + MI3_ISP_WDR_STRENGTH_OFF < MI3_ISP_WDR_S
                "WDR strength lies inside the block");
 _Static_assert(MI3_ISP_DEFOG_MANUAL_OFF < MI3_ISP_DEFOG_SIZE, "defog strength in the block");
 _Static_assert(MI3_ISP_CT_EX_MODE_OFF < MI3_ISP_CT_EX_SIZE, "CT_EX mode in the block");
+_Static_assert(MI3_ISP_WDR_AUTO_OFF + 16 * MI3_ISP_WDR_ENTRY_SIZE == MI3_ISP_WDR_MANUAL_OFF,
+               "WDR: the manual entry follows sixteen auto entries");
+_Static_assert(MI3_ISP_SHARPNESS_AUTO_OFF +
+                       MI3_ISP_SHARPNESS_AUTO_N * MI3_ISP_SHARPNESS_ENTRY_SIZE ==
+                   MI3_ISP_SHARPNESS_MANUAL_OFF,
+               "sharpness: the manual entry follows sixteen auto entries");
+_Static_assert(MI3_ISP_SHARPNESS_MANUAL_OFF + MI3_ISP_SHARPNESS_ENTRY_SIZE ==
+                   MI3_ISP_SHARPNESS_SIZE,
+               "sharpness: the manual entry ends the block");
+_Static_assert(MI3_ISP_LEVEL_AUTO_OFF + (MI3_ISP_LEVEL_AUTO_N + 1) * MI3_ISP_LEVEL_ENTRY_SIZE ==
+                   MI3_ISP_LEVEL_SIZE,
+               "brightness/contrast: auto levels then the manual level fill the block");
+_Static_assert(MI3_ISP_SATURATION_AUTO_OFF +
+                       (MI3_ISP_SATURATION_AUTO_N + 1) * MI3_ISP_SATURATION_ENTRY_SIZE ==
+                   MI3_ISP_SATURATION_SIZE,
+               "saturation: auto entries then the manual entry fill the block");
+_Static_assert(MI3_ISP_AE_STRATEGY_EX_DT_OFFSET_UP_OFF + 4 * MI3_ISP_AE_STRATEGY_EX_N ==
+                   MI3_ISP_AE_STRATEGY_EX_SIZE,
+               "strategy ex: the dark-tone offsets end the block");
+_Static_assert(MI3_ISP_AE_STRATEGY_EX_BT_OFFSET_DOWN_OFF + 4 * MI3_ISP_AE_STRATEGY_EX_N ==
+                   MI3_ISP_AE_STRATEGY_EX_DT_NUM_OFF,
+               "strategy ex: the dark-tone set follows the bright-tone set");
+_Static_assert(MI3_ISP_AWB_ATTR_BGAIN_OFF + 2 < MI3_ISP_AWB_ATTR_SIZE, "AWB gains in the block");
 
 /* SCL */
 SIZE(mi3_scl_chn_param_t, 4);
@@ -768,6 +791,27 @@ VAL(MI3_ISP_SHARPNESS_STRENGTH_MAX, 127);
 VAL(MI3_ISP_WDR_SIZE, 1912);
 VAL(MI3_ISP_WDR_MANUAL_OFF, 1800);
 VAL(MI3_ISP_WDR_STRENGTH_OFF, 34);
+VAL(MI3_ISP_WDR_AUTO_OFF, 8);
+VAL(MI3_ISP_WDR_ENTRY_SIZE, 112);
+VAL(MI3_ISP_SHARPNESS_AUTO_OFF, 8);
+VAL(MI3_ISP_SHARPNESS_AUTO_N, 16);
+VAL(MI3_ISP_SHARPNESS_ENTRY_SIZE, 368);
+VAL(MI3_ISP_LEVEL_SIZE, 76);
+VAL(MI3_ISP_LEVEL_AUTO_OFF, 8);
+VAL(MI3_ISP_LEVEL_AUTO_N, 16);
+VAL(MI3_ISP_LEVEL_ENTRY_SIZE, 4);
+VAL(MI3_ISP_LEVEL_MAX, 100);
+VAL(MI3_ISP_SATURATION_SIZE, 416);
+VAL(MI3_ISP_SATURATION_AUTO_OFF, 8);
+VAL(MI3_ISP_SATURATION_AUTO_N, 16);
+VAL(MI3_ISP_SATURATION_ENTRY_SIZE, 24);
+VAL(MI3_ISP_SATURATION_ALLSTR_OFF, 0);
+VAL(MI3_ISP_SATURATION_ALLSTR_MAX, 127);
+VAL(MI3_ISP_AE_STRATEGY_EX_SIZE, 660);
+VAL(MI3_ISP_AWB_ATTR_SIZE, 1464);
+VAL(MI3_ISP_AWB_ATTR_MODE_OFF, 4);
+VAL(MI3_ISP_AWB_ATTR_RGAIN_OFF, 8);
+VAL(MI3_ISP_AWB_ATTR_BGAIN_OFF, 14);
 _Static_assert(MI3_ISP_AE_FLICKER_SIZE == sizeof(mi3_isp_ae_flicker_type_t),
                "SetFlicker takes one mi3_isp_ae_flicker_type_t");
 
